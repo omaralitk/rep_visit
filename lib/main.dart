@@ -1,9 +1,12 @@
 import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:rep_visit/base/constants/app_colors.dart';
 import 'package:rep_visit/base/constants/dimensions.dart';
@@ -22,11 +25,8 @@ import 'package:rep_visit/screens/splash_screen/ui/splash_screen.dart';
 import 'package:rep_visit/screens/tracking_screen/provider/tracking_provider.dart';
 
 import 'core/navigation_service/navigation_service.dart';
-import 'core/services/service_locator.dart';
 import 'core/services/notification_service.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'core/services/service_locator.dart';
 
 GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -36,8 +36,7 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
 
   // Initialize local notifications plugin for background isolate
-  final FlutterLocalNotificationsPlugin localNotifications =
-      FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin localNotifications = FlutterLocalNotificationsPlugin();
 
   const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
   const iosSettings = DarwinInitializationSettings();
@@ -58,8 +57,7 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     );
 
     await localNotifications
-        .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
         ?.createNotificationChannel(androidChannel);
   }
 
@@ -85,12 +83,8 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     iOS: iosDetails,
   );
 
-  final title =
-      message.notification?.title ?? message.data['title'] ?? 'Notification';
-  final body = message.notification?.body ??
-      message.data['body'] ??
-      message.data['message'] ??
-      'New notification';
+  final title = message.notification?.title ?? message.data['title'] ?? 'Notification';
+  final body = message.notification?.body ?? message.data['body'] ?? message.data['message'] ?? 'New notification';
 
   await localNotifications.show(
     message.hashCode,
@@ -155,26 +149,30 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (ctx) => ProfileProvider()),
         ChangeNotifierProvider(create: (ctx) => NotificationsProvider()),
       ],
-      child: MaterialApp(
-        supportedLocales: context.supportedLocales,
-        localizationsDelegates: context.localizationDelegates,
-        locale: context.locale,
-        title: 'RepVisit',
-        debugShowCheckedModeBanner: false,
-        navigatorKey: NavigationService.navigatorKey,
-        theme: ThemeData(
-          scaffoldBackgroundColor: AppColors.whiteColor,
-          colorScheme: ColorScheme.fromSeed(seedColor: AppColors.mainColor),
-          useMaterial3: true,
-          appBarTheme: AppBarTheme(
-            backgroundColor: AppColors.whiteColor,
-            iconTheme: IconThemeData(color: AppColors.black),
-            toolbarHeight: Dimensions.isTablet(context) ? 90 : 80,
-            elevation: 0,
-          ),
-        ),
-        home: const SplashScreen(),
-      ),
+      child: ScreenUtilInit(
+          designSize: const Size(375, 812),
+          builder: (context, child) {
+            return MaterialApp(
+              supportedLocales: context.supportedLocales,
+              localizationsDelegates: context.localizationDelegates,
+              locale: context.locale,
+              title: 'RepVisit',
+              debugShowCheckedModeBanner: false,
+              navigatorKey: NavigationService.navigatorKey,
+              theme: ThemeData(
+                scaffoldBackgroundColor: AppColors.whiteColor,
+                colorScheme: ColorScheme.fromSeed(seedColor: AppColors.mainColor),
+                useMaterial3: true,
+                appBarTheme: AppBarTheme(
+                  backgroundColor: AppColors.whiteColor,
+                  iconTheme: IconThemeData(color: AppColors.black),
+                  toolbarHeight: Dimensions.isTablet(context) ? 90 : 80,
+                  elevation: 0,
+                ),
+              ),
+              home: const SplashScreen(),
+            );
+          }),
     );
   }
 }
