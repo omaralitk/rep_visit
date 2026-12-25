@@ -9,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.example.repVisit</string>
+	<string>com.repvisit.app</string>
 	<key>PROJECT_ID</key>
 	<string>repvisit</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:81415529499:ios:398c1268b4291aef3984be</string>
+	<string>1:81415529499:ios:0318212e7e2294b73984be</string>
 </dict>
 </plist>

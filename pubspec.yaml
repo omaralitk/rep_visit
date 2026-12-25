@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+21
+version: 1.0.0+23
 
 environment:
   sdk: '>=3.5.0 <4.0.0'
@@ -52,10 +52,16 @@ dependencies:
   country_code_picker: ^3.4.1
   dio: ^5.0.0
   open_filex: ^4.3.2
+  path_provider: ^2.1.5
   firebase_core: ^3.4.0
   firebase_messaging: ^15.0.0
   flutter_local_notifications: ^17.2.0
   image_picker: ^1.1.2
+  # Opt in to the Android system Photo Picker for image_picker (see
+  # ProfileProvider.pickImage). The system picker returns a scoped URI, so the
+  # app needs no READ_MEDIA_IMAGES / READ_MEDIA_VIDEO permission.
+  image_picker_android: ^0.8.12+21
+  image_picker_platform_interface: ^2.10.1
   permission_handler: ^12.0.0+1
 
 dependency_overrides:

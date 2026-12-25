@@ -4,6 +4,8 @@ import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:image_picker_android/image_picker_android.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:rep_visit/base/ui/widgets/custom_toast.dart';
 import 'package:rep_visit/base/ui/widgets/loading_widget.dart';
 import 'package:rep_visit/core/navigation_service/navigation_service.dart';
@@ -169,8 +171,22 @@ class ProfileProvider extends ChangeNotifier {
     });
   }
 
+  /// Routes gallery picks through the Android system Photo Picker.
+  ///
+  /// image_picker_android still defaults `useAndroidPhotoPicker` to false, which
+  /// falls back to an ACTION_GET_CONTENT intent. The system picker hands back a
+  /// scoped, single-item URI instead, so the app needs neither
+  /// READ_MEDIA_IMAGES nor READ_MEDIA_VIDEO. Safe to call repeatedly.
+  void _useAndroidPhotoPicker() {
+    final ImagePickerPlatform platform = ImagePickerPlatform.instance;
+    if (platform is ImagePickerAndroid) {
+      platform.useAndroidPhotoPicker = true;
+    }
+  }
+
   Future<void> pickImage() async {
     try {
+      _useAndroidPhotoPicker();
       final ImagePicker picker = ImagePicker();
       final XFile? image = await picker.pickImage(
         source: ImageSource.gallery,

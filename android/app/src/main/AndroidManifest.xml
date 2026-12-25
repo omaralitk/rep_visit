@@ -3,8 +3,15 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
 
-    <!-- Strip media permissions injected by plugins (open_filex, agora integration).
-         Google Play rejects READ_MEDIA_* unless the app needs persistent media access. -->
+    <!-- open_filex declares READ_MEDIA_IMAGES/VIDEO/AUDIO and READ_EXTERNAL_STORAGE
+         in its own manifest for the general case of opening media from shared
+         storage. RepVisit never does that: it downloads report files into its own
+         cache dir (getTemporaryDirectory) and hands them to a FileProvider URI,
+         and the profile avatar comes from the Android system Photo Picker. Neither
+         path needs a media permission, so strip them before they reach the AAB;
+         Google Play's Photo and Video Permissions policy rejects them otherwise.
+         Verify after changing plugins:
+           build/app/outputs/logs/manifest-merger-release-report.txt -->
     <uses-permission
         android:name="android.permission.READ_MEDIA_IMAGES"
         tools:node="remove" />
